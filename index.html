@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Greatest Bid</title>
+<meta name="description" content="An auction-house price guessing game. A velvet curtain opens on a dark, hand-painted 2D stage, a spotlight hits an item on a pedestal, and the player picks which of four prices it really sold for. Modes cover the 1850s, 1900s, 1950s, 2000s and 2020s, plus a mix of all eras. Trivia quiz, TV game show style, with dramatic music, gavel and applause.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<!-- Home -->
+<main id="home" class="screen">
+  <header><h1>The Greatest Bid</h1><p>The curtain opens, the light comes on, and you name the price it really sold for.</p></header>
+  <div id="modes"><p id="loading">Unpacking the lots…</p></div>
+  <div id="opts">
+    <div class="seg" role="group" aria-label="Lots per sale" id="len"><span>Lots</span><button data-v="10">10</button><button data-v="25">25</button><button data-v="0">All</button></div>
+    <div class="seg"><button id="clock">Clock</button><button id="music">Music</button><button id="fx">Sound effects</button></div>
+  </div>
+  <details id="about"><summary>About the prices</summary>
+    <p id="aboutTxt"></p>
+    <p>Every lot shows the year its price comes from. Auction results usually include the buyer's fee. Foreign prices are converted at the rate of the day. "About" marks a rounded, converted or typical price. Older everyday prices varied from shop to shop, so treat those as one real example.</p>
+    <p>"In 2026 money" is a rough consumer price comparison. Lot pictures are adapted from <a href="https://game-icons.net">game-icons.net</a> artwork (CC BY 3.0).</p>
+  </details>
+</main>
+
+<!-- Sale -->
+<section id="sale" class="screen" hidden aria-label="Auction">
+  <div id="bar"><span id="lotNo"></span><span id="streak"></span><span class="sp"></span><span id="score" class="num">0</span><button id="mute">Mute</button><button id="quit">Leave</button></div>
+  <div id="panel"><div id="in">
+    <div aria-live="polite"><p id="when"></p><h2 id="name"></h2><p id="desc"></p></div>
+    <div id="bid" hidden><div id="tl"><i></i></div><p id="call" aria-live="polite"></p></div>
+    <div id="paddles"></div>
+    <div id="res" hidden aria-live="polite"><div><h2 id="resH"></h2><p id="resNow" class="now"></p><p id="resNote"></p></div><button id="next" class="go">Next lot</button></div>
+  </div></div>
+</section>
+
+<!-- End of sale -->
+<section id="end" class="screen" hidden aria-label="Results">
+  <h1 id="rank"></h1><p id="endSum"></p>
+  <div class="btns"><button id="again" class="go">Another sale</button><button id="back" class="go alt">Choose an era</button></div>
+  <ol id="log"></ol>
+</section>
+
+<script src="data/lots.js"></script>
+<script src="data/icons.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/prices.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
