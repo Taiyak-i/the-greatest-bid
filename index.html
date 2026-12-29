@@ -51,5 +51,225 @@
 <script src="js/sound.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/game.js"></script>
+
+<!-- Your own lots: maker screen, styles and code -->
+<style>
+#mine{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px 10px 20px;box-shadow:0 10px 24px #0008;text-align:left}
+#mine .num{font-size:23px}#mine small{font-size:15px;display:block}
+#mine .go,#make .go{min-height:44px;font-size:16px;padding:0 18px;border-radius:10px}
+.quiet{min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;box-shadow:inset 0 0 0 2px #2a070d55}
+.quiet:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+#mine button:focus-visible,#make button:focus-visible{outline-color:#a01226}
+#make{color-scheme:light;padding:clamp(100px,14vh,130px) 16px 40px}
+#make>div{max-width:1040px;margin:0 auto 18px;background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(16px,2.6vw,28px)}
+#make header{max-width:1040px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#make h1{font-size:clamp(34px,5.4vw,52px);text-shadow:0 4px 0 #3d0510}#make h2{font-size:26px;margin-bottom:12px}
+#lotForm{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 32px}
+#lotForm label,.lab{display:block;font-weight:600;margin-bottom:4px}
+#lotForm .f{margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+#make input:not([type=checkbox],[type=file]),#make textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid #2a070d44;border-radius:9px;padding:10px 12px;min-height:46px}
+#make textarea{resize:vertical}#make :is(input,textarea):focus-visible{outline:3px solid #a01226;outline-offset:1px}
+.hint{font-size:14px;color:#6a434a;margin-top:4px;min-height:20px}.bad{color:#b01c30;font-weight:600}
+#make .check{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}#make .check input{width:20px;height:20px;accent-color:#a01226}
+#make summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}#make summary::before{content:"+";font-size:22px;width:16px}#make details[open] summary::before{content:"−"}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#look{height:210px;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#b9788a,#46183f 58%,#220a24);display:grid;place-items:center;margin-bottom:12px}
+#look svg{height:160px;width:160px;overflow:visible;filter:drop-shadow(0 10px 8px #0007)}
+#swatch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#swatch button{width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid #fffaf0;box-shadow:0 0 0 1px #2a070d55}
+#swatch [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:4px;height:216px;overflow-y:auto;border:2px solid #2a070d22;border-radius:9px;padding:6px;margin-top:8px;align-content:start}
+#pics button{height:50px;border-radius:8px;padding:7px}#pics svg{width:100%;height:100%;display:block}
+#pics button:hover{background:#2a070d14}#pics [aria-pressed=true]{background:var(--brass)}
+#save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1}
+#say{flex:1 1 200px;font-weight:600}
+#own{list-style:none;margin:0;padding:0}
+#own li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid #2a070d22}
+#own svg{width:44px;height:44px;flex:none;overflow:visible}#own div{flex:1 1 220px;overflow-wrap:anywhere}#own b{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+#make ol.how{margin:6px 0 0;padding-left:22px}#make ol.how li{margin-bottom:4px}code{background:#2a070d14;border-radius:5px;padding:1px 6px;white-space:nowrap}
+@media(max-width:760px){#lotForm{grid-template-columns:minmax(0,1fr)}#make>div{padding:16px 14px}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+<section id="make" class="screen" hidden aria-label="Make your own lots">
+  <header><h1>Your own lots</h1><button id="makeBack" class="go">Done</button></header>
+  <div>
+    <h2 id="formTitle">Make a lot</h2>
+    <form id="lotForm" novalidate autocomplete="off">
+      <div>
+        <div class="f"><label for="mName">Item</label><input id="mName" maxlength="90" placeholder="Grandma's first car"></div>
+        <div class="two">
+          <div class="f"><label for="mYear">Year it sold</label><input id="mYear" inputmode="numeric" maxlength="4" placeholder="1962"></div>
+          <div class="f"><label for="mPrice">Real price</label><input id="mPrice" maxlength="24" placeholder="450, 50¢ or 2.5 million"><p class="hint" id="priceHint"></p></div>
+        </div>
+        <label class="check"><input type="checkbox" id="mAbout">The price is approximate (the answer will say "about")</label>
+        <div class="f"><label for="mDesc">Description, shown before the bids</label><textarea id="mDesc" rows="2" maxlength="140" placeholder="A small blue hatchback she drove for 20 years."></textarea></div>
+        <div class="f"><label for="mNote">Fun fact, shown with the answer</label><textarea id="mNote" rows="2" maxlength="220" placeholder="She paid for it in cash, all in one-dollar bills."></textarea></div>
+        <details id="ownWrong"><summary>Choose the wrong prices yourself</summary>
+          <div class="three"><input id="mW1" aria-label="Wrong price 1"><input id="mW2" aria-label="Wrong price 2"><input id="mW3" aria-label="Wrong price 3"></div>
+          <p class="hint">Leave these empty and the game makes up three believable ones.</p></details>
+      </div>
+      <div>
+        <div id="look" aria-hidden="true"></div>
+        <span class="lab">Color</span><div id="swatch" role="group" aria-label="Color"></div>
+        <label for="mFind">Picture</label><input id="mFind" type="search" placeholder="Search: car, guitar, dog">
+        <div id="pics" role="group" aria-label="Pictures"></div>
+      </div>
+      <div id="save"><button class="go" id="mSave">Add this lot</button><button type="button" class="quiet" id="mCancel" hidden>Cancel changes</button><p id="say" role="status"></p></div>
+    </form>
+  </div>
+  <div>
+    <h2>Lots you've made</h2>
+    <p id="none">Nothing here yet. Your lots will be listed here, ready to test, change or remove.</p>
+    <ul id="own"></ul>
+    <button type="button" class="quiet" id="undo" hidden>Undo remove</button>
+  </div>
+  <div>
+    <h2>Add them to your GitHub game</h2>
+    <p>Lots you make are saved in this browser only. To give them to everyone who plays your copy:</p>
+    <ol class="how"><li>Save the file below. It is called <code>my-lots.js</code>.</li><li>Upload it to the <code>data</code> folder of your repository, replacing the old one if there is one.</li></ol>
+    <div class="row"><button type="button" class="go" id="mExport">Save my-lots.js</button><button type="button" class="quiet" id="mOpen">Open a my-lots.js file</button><input type="file" id="mFile" accept=".js,.json,text/javascript,application/json" hidden></div>
+    <p id="fileSay" role="status"></p>
+  </div>
+</section>
+
+<!-- Optional: lots saved from the maker. The game works fine if this file is not there. -->
+<script src="data/my-lots.js"></script>
+<script>
+{
+  const MODE='Your lots',STORE='the-greatest-bid-my-lots',esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+  const COLOR_NAMES={g:'Gold',y:'Yellow',o:'Orange',c:'Copper',b:'Bronze',w:'Brown',r:'Red',p:'Pink',v:'Purple',u:'Blue',t:'Teal',e:'Green',i:'Cream',s:'Silver',k:'Gray'};
+  const pic=(icon,mat)=>`<svg viewBox="0 0 512 512"><path d="${iconPath[icon]}" fill="${COLORS[mat]}" stroke="#1d050b" stroke-width="22" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+
+  /* "$1,200", "50¢", "2.5 million" and "3k" all work */
+  function readPrice(text){
+    const m=String(text).trim().toLowerCase().replace(/[$,\s]/g,'').match(/^(\d*\.?\d+)(¢|c|cents?|k|thousand|m|million|b|billion)?$/);if(!m)return null;
+    const by={k:1e3,t:1e3,m:1e6,b:1e9,c:.01,'¢':.01}[m[2]?.[0]]||1,p=+m[1]*by;
+    const v=p<1?Math.round(p*200)/200:p<1e6?Math.round(p*100)/100:Math.round(p);
+    return v>=.01&&v<1e12?v:null;
+  }
+  /* Everything from a file or from storage passes through here before the game uses it */
+  function clean(x){
+    if(!x||typeof x!=='object')return null;
+    const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',year=Math.trunc(+x.year),price=+x.price,name=str(x.name,90);
+    if(!name||!(year>=1&&year<=2100)||!(price>=.01&&price<1e12))return null;
+    const l={id:/^my-[\w-]{1,40}$/.test(x.id)?x.id:'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),era:MODE,year,price,about:!!x.about,icon:Object.hasOwn(iconPath,x.icon)?x.icon:'trophy',mat:Object.hasOwn(COLORS,x.mat)?x.mat:'g',name,desc:str(x.desc,140),note:str(x.note,220)};
+    const w=Array.isArray(x.wrong)?x.wrong.map(Number).filter(v=>v>=.01&&v<1e12):[];
+    if(w.length===3&&new Set([price,...w].map(fmt)).size===4)l.wrong=w;
+    return l;
+  }
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+  /* Lots in the repository's file come first; changes made in this browser sit on top */
+  const shipped=new Map((Array.isArray(window.MY_LOTS)?window.MY_LOTS:[]).map(clean).filter(Boolean).map(l=>[l.id,l]));
+  let edits=new Map(),stored=true,editing=null,removed=null,icon='trophy',mat='g',only=null;
+  try{for(const x of JSON.parse(localStorage.getItem(STORE)||'[]')){
+    if(x?.gone){if(shipped.has(x.id))edits.set(x.id,{id:x.id,gone:true})}
+    else{const l=clean(x);if(l&&!same(l,shipped.get(l.id)))edits.set(l.id,l)}}}catch{}
+  const all=()=>[...new Map([...shipped,...edits]).values()].filter(l=>!l.gone);
+  function keep(){
+    try{localStorage.setItem(STORE,JSON.stringify([...edits.values()]));stored=true}catch{stored=false}
+    for(const l of all())byId[l.id]=l;
+  }
+  keep();
+
+  /* ---------- fit into the game ---------- */
+  const base={home,pick,choices,finish};
+  $('modes').insertAdjacentHTML('afterend','<div id="mine"><div><span class="num">Your lots</span><small id="mineSay"></small></div><button class="go" id="minePlay">Play</button><button class="quiet" id="mineEdit">Add or edit</button></div>');
+  home=function(){
+    only=null;$('make').hidden=true;base.home();
+    const n=all().length,b=saved.best[MODE];$('minePlay').hidden=!n;$('mineEdit').textContent=n?'Add or edit':'Make a lot';
+    $('mineSay').textContent=n?`${n} ${n===1?'lot':'lots'}${b?`, best: ${b} points`:''}`:'Put your own items under the spotlight.';
+  };
+  pick=function(mode){
+    if(mode!==MODE)return base.pick(mode);
+    if(only)return[only];
+    const seen=new Set(saved.seen),a=shuffle(all()),d=[...a.filter(l=>!seen.has(l.id)),...a.filter(l=>seen.has(l.id))];
+    return(saved.len?d.slice(0,saved.len):d).map(l=>l.id);
+  };
+  choices=function(p){const w=G&&byId[G.ids[G.i]]?.wrong;return w?[p,...w].sort((x,y)=>x-y):base.choices(p)};
+  finish=function(){
+    /* the results list is built as HTML, so typed names must be made safe first */
+    const mode=G.mode,test=only,best=saved.best[MODE],mine=[...new Set(G.log.map(x=>x.id))].map(id=>byId[id]).filter(l=>l.era===MODE).map(l=>[l,l.name]);
+    for(const[l,n]of mine)l.name=esc(n);
+    try{base.finish()}finally{for(const[l,n]of mine)l.name=n}
+    if(mode===MODE){$('endSum').textContent=$('endSum').textContent.replace(`in the ${MODE}`,'from your own lots');
+      if(test){if(best===undefined)delete saved.best[MODE];else saved.best[MODE]=best;save()}}
+  };
+  const play=id=>{only=id;$('make').hidden=true;begin(MODE)};
+  $('back').onclick=()=>home();$('minePlay').onclick=()=>play(null);
+  $('mineEdit').onclick=()=>{$('home').hidden=true;$('make').hidden=false;$('make').scrollTop=0;list();$('mName').focus({preventScroll:true})};
+  $('makeBack').onclick=()=>home();
+
+  /* ---------- the maker ---------- */
+  const words=n=>n.replace(/-/g,' '),icons=ICON_DATA.map(i=>i.name);
+  const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
+  $('swatch').innerHTML=Object.keys(COLOR_NAMES).map(k=>`<button type="button" data-c="${k}" style="--c:${COLORS[k]}" aria-label="${COLOR_NAMES[k]}" title="${COLOR_NAMES[k]}"></button>`).join('');
+  $('pics').innerHTML=icons.map(n=>`<button type="button" data-n="${n}" aria-label="${words(n)}" title="${words(n)}"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#2a070d" d="${iconPath[n]}"/></svg></button>`).join('')+'<p id="noPic" class="hint" style="grid-column:1/-1" hidden>No picture matches. Try a simpler word.</p>';
+  function look(){
+    $('look').innerHTML=pic(icon,mat);
+    for(const b of $('swatch').children)b.setAttribute('aria-pressed',b.dataset.c===mat);
+    for(const b of $('pics').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===icon);
+  }
+  $('swatch').onclick=e=>{const b=e.target.closest('button');if(b){mat=b.dataset.c;look()}};
+  $('pics').onclick=e=>{const b=e.target.closest('button');if(b){icon=b.dataset.n;look()}};
+  $('mFind').oninput=()=>{const q=$('mFind').value.trim().toLowerCase().split(/\s+/);let n=0;for(const b of $('pics').querySelectorAll('button')){b.hidden=!q.every(w=>words(b.dataset.n).includes(w));n+=!b.hidden}$('noPic').hidden=n>0};
+  $('mFind').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+  $('mPrice').oninput=()=>{const t=$('mPrice').value,p=readPrice(t);say('priceHint',!t.trim()?'':p?`Shows as ${fmt(p)}`:'Try 450, 50¢ or 2.5 million',t.trim()&&!p)};
+  const plain=p=>p<1?`${+(p*100).toFixed(1)}¢`:String(p);
+  function fill(l){
+    editing=l?.id||null;$('formTitle').textContent=l?'Change this lot':'Make a lot';$('mSave').textContent=l?'Save changes':'Add this lot';$('mCancel').hidden=!l;
+    $('mName').value=l?.name||'';$('mYear').value=l?.year||'';$('mPrice').value=l?plain(l.price):'';$('mAbout').checked=!!l?.about;$('mDesc').value=l?.desc||'';$('mNote').value=l?.note||'';
+    [1,2,3].forEach(i=>$('mW'+i).value=l?.wrong?plain(l.wrong[i-1]):'');$('ownWrong').open=!!l?.wrong;
+    $('mFind').value='';$('mFind').oninput();icon=l?.icon||'trophy';mat=l?.mat||'g';look();$('mPrice').oninput();
+  }
+  $('lotForm').onsubmit=e=>{
+    e.preventDefault();
+    const stop=(id,t)=>{say('say',t,true);$(id).focus()},name=$('mName').value.trim(),y=$('mYear').value.trim(),price=readPrice($('mPrice').value);
+    if(!name)return stop('mName','Give the item a name.');
+    if(!/^\d{1,4}$/.test(y)||+y<1||+y>2100)return stop('mYear','Enter the year as a number, such as 1962.');
+    if(!price)return stop('mPrice','Enter a price between 1¢ and 999 billion.');
+    const raw=[1,2,3].map(i=>$('mW'+i).value.trim()),wrong=raw.map(readPrice);
+    if(raw.some(Boolean)){
+      const gap=wrong.findIndex(v=>!v);
+      if(gap>=0){$('ownWrong').open=true;return stop('mW'+(gap+1),'Fill in all three wrong prices, or leave all three empty.')}
+      if(new Set([price,...wrong].map(fmt)).size<4){$('ownWrong').open=true;return stop('mW1','All four prices must be different.')}
+    }
+    const l=clean({id:editing,name,year:+y,price,about:$('mAbout').checked,desc:$('mDesc').value,note:$('mNote').value,icon,mat,wrong:raw.some(Boolean)?wrong:null}),was=editing;
+    edits.set(l.id,l);keep();fill(null);list();
+    say('say',stored?`${was?'Saved':'Added'}: ${l.name}`:`${was?'Saved':'Added'} for now, but this browser is not keeping data. Save the file below before you close the page.`);
+  };
+  $('mCancel').onclick=()=>{fill(null);say('say','')};
+  function list(){
+    const L=all();$('none').hidden=L.length>0;$('mExport').disabled=!L.length;$('mExport').style.opacity=L.length?1:.45;
+    $('own').innerHTML=L.map(l=>`<li data-id="${l.id}">${pic(l.icon,l.mat)}<div><b>${esc(l.name)}</b>${l.about?'about ':''}${fmt(l.price)} in ${l.year}</div><button class="quiet" data-do="play">Test</button><button class="quiet" data-do="edit">Edit</button><button class="quiet" data-do="cut">Remove</button></li>`).join('');
+  }
+  $('own').onclick=e=>{
+    const what=e.target.closest('button')?.dataset.do,id=e.target.closest('li')?.dataset.id;if(!what)return;
+    if(what==='play')play(id);
+    if(what==='edit'){fill(byId[id]);say('say','');$('formTitle').scrollIntoView({block:'center'});$('mName').focus({preventScroll:true})}
+    if(what==='cut'){removed=new Map(edits);if(shipped.has(id))edits.set(id,{id,gone:true});else edits.delete(id);keep();if(editing===id)fill(null);list();$('undo').hidden=false;$('undo').focus()}
+  };
+  $('undo').onclick=()=>{edits=new Map([...removed,...[...edits].filter(([k,v])=>!removed.has(k)&&!v.gone)]);keep();list();$('undo').hidden=true};
+  $('mExport').onclick=()=>{
+    const rows=all().map(({era,...l})=>JSON.stringify(l)).join(',\n'),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['/* Your own lots for The Greatest Bid. Put this file in the data folder. */\nwindow.MY_LOTS = [\n'+rows+'\n];\n'],{type:'text/javascript'}));
+    a.download='my-lots.js';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    say('fileSay','Saved to your downloads. Next, upload it to the data folder of your repository.');
+  };
+  $('mOpen').onclick=()=>$('mFile').click();
+  $('mFile').onchange=async()=>{
+    const f=$('mFile').files[0];$('mFile').value='';if(!f)return;
+    try{
+      /* read as data only: nothing in the file is ever run */
+      const t=await f.text(),rows=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1)),good=rows.map(clean).filter(Boolean);
+      if(!good.length)throw Error('empty');
+      for(const l of good)edits.set(l.id,l);keep();list();
+      const bad=rows.length-good.length;say('fileSay',`Added ${good.length} ${good.length===1?'lot':'lots'}${bad?`. Skipped ${bad} with a missing name, year or price`:''}.`);
+    }catch{say('fileSay','That file has no lots in it. Choose a my-lots.js file saved from this page.',true)}
+  };
+  fill(null);home();
+}
+</script>
 </body>
 </html>
